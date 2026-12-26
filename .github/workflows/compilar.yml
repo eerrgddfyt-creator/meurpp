@@ -1,0 +1,19 @@
+name: Compilar
+on: [push, workflow_dispatch]
+jobs:
+  compilar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo dpkg --add-architecture i386
+          sudo apt-get update
+          sudo apt-get install -y libc6:i386
+          curl -fsSL https://github.com/pawn-lang/compiler/releases/download/v3.10.10/pawnc-3.10.10-linux.tar.gz | tar xz
+          git clone --depth 1 https://github.com/pawn-lang/samp-stdlib
+          git clone --depth 1 https://github.com/pawn-lang/pawn-stdlib
+          LD_LIBRARY_PATH=pawnc-3.10.10-linux/lib pawnc-3.10.10-linux/bin/pawncc meurp.pwn -isamp-stdlib -ipawn-stdlib
+      - uses: actions/upload-artifact@v4
+        with:
+          name: meurp
+          path: meurp.amx
